@@ -1,0 +1,196 @@
+/* ==========================================================
+   night.css: dark mode, a.k.a. "lights off"
+   ========================================================== */
+
+:root[data-theme="dark"] {
+  --bg: #0F1117;
+  --bg-alt: #151822;
+  --surface: #1A1D28;
+  --ink: #F2F0E9;
+  --ink-2: #C5C3BB;
+  --ink-3: #8E8C99;
+  --line: #262A37;
+  --line-2: #363B4B;
+  --accent: #8FA8FF;
+  --pen: #FF8A8F;
+}
+
+/* ---------- the switch: a sun that rolls over and turns into the moon ---------- */
+.nav-links { order: 3; }
+.theme-toggle { position: relative; order: 2; margin-left: auto; flex: none; width: 62px; height: 34px; padding: 0; background: none; border: 0; border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.theme-toggle:focus-visible { border-radius: 999px; }
+html:not(.js) .theme-toggle { display: none; }
+
+.tt-track { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: linear-gradient(180deg, #7DBBFF, #C4E3FF); box-shadow: inset 0 0 0 1.5px rgba(17, 17, 20, .16), inset 0 2px 5px rgba(0, 0, 0, .12); transition: background .6s var(--ease); }
+.tt-knob { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #FFE98A, #FFC21A 70%); box-shadow: 0 0 0 3px rgba(255, 210, 63, .32), 0 2px 4px rgba(0, 0, 0, .25); transition: transform .7s cubic-bezier(.34, 1.56, .64, 1), background .5s, box-shadow .5s; }
+.theme-toggle:hover .tt-knob { box-shadow: 0 0 0 5px rgba(255, 210, 63, .38), 0 2px 4px rgba(0, 0, 0, .25); }
+.tt-crater { position: absolute; border-radius: 50%; background: #C3BEDA; opacity: 0; transition: opacity .4s .15s; }
+.k1 { top: 6px; left: 6px; width: 7px; height: 7px; }
+.k2 { top: 15px; left: 13px; width: 5px; height: 5px; }
+.k3 { top: 7px; left: 16px; width: 3px; height: 3px; }
+.tt-star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0; transform: translateY(8px) scale(.3); transition: opacity .4s, transform .5s var(--ease); }
+.s1 { top: 8px; left: 11px; }
+.s2 { top: 20px; left: 19px; width: 2px; height: 2px; }
+.s3 { top: 12px; left: 25px; width: 2px; height: 2px; }
+.tt-cloud { position: absolute; height: 8px; background: #fff; border-radius: 999px; transition: transform .6s var(--ease), opacity .4s; }
+.tt-cloud::before { content: ""; position: absolute; top: -4px; left: 4px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
+.c1 { top: 12px; right: 8px; width: 17px; }
+.c2 { top: 21px; right: 17px; width: 12px; height: 6px; opacity: .85; }
+
+[data-theme="dark"] .tt-track { background: linear-gradient(180deg, #171A45, #2D3170); }
+[data-theme="dark"] .tt-knob { transform: translateX(28px) rotate(130deg); background: radial-gradient(circle at 35% 32%, #FFFFFF, #DCD8EE 70%); box-shadow: 0 0 0 3px rgba(220, 216, 238, .14), 0 0 14px rgba(220, 216, 238, .55); }
+[data-theme="dark"] .tt-crater { opacity: 1; }
+[data-theme="dark"] .tt-star { opacity: 1; transform: none; animation: tt-twinkle 2.4s ease-in-out infinite; }
+[data-theme="dark"] .s2 { animation-delay: .8s; }
+[data-theme="dark"] .s3 { animation-delay: 1.5s; }
+[data-theme="dark"] .tt-cloud { opacity: 0; transform: translateX(22px); }
+@keyframes tt-twinkle { 50% { opacity: .3; } }
+
+/* ---------- the switch-over: the new theme grows out of the switch in a circle ---------- */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ---------- night sky over the hero ---------- */
+.hero { position: relative; }
+.hero > .wrap { position: relative; z-index: 1; }
+.night-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(70% 55% at 85% 0%, rgba(98, 112, 220, .2), transparent 70%);
+  transition: opacity .9s var(--ease);
+}
+[data-theme="dark"] .night-sky { opacity: 1; }
+
+.star { position: absolute; width: var(--s, 2px); height: var(--s, 2px); border-radius: 50%; background: #fff; opacity: .5; animation: twinkle var(--t, 3s) ease-in-out var(--delay, 0s) infinite; animation-play-state: paused; }
+[data-theme="dark"] .star { animation-play-state: running; }
+@keyframes twinkle { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: .95; transform: scale(1); } }
+
+/* the moon rises when the lights go out */
+.moon {
+  position: absolute;
+  top: clamp(18px, 4vw, 44px);
+  right: max(20px, calc(50% - 570px));
+  width: 1em;
+  height: 1em;
+  font-size: clamp(36px, 4.6vw, 58px);
+  border-radius: 50%;
+  box-shadow: inset .27em -.08em 0 0 #F6F0D6;
+  filter: drop-shadow(0 0 16px rgba(246, 240, 214, .55));
+  opacity: 0;
+  transform: translateY(48px) rotate(-30deg);
+  transition: transform 1.4s var(--ease) .2s, opacity 1s .2s;
+}
+[data-theme="dark"] .moon { opacity: 1; transform: none; }
+
+/* shooting stars: one shows up right after the lights go out */
+.shooting-star { position: absolute; width: 130px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0)); opacity: 0; rotate: -24deg; }
+.ss1 { top: 14%; left: 72%; }
+.ss2 { top: 36%; left: 44%; width: 90px; }
+[data-theme="dark"] .ss1 { animation: shoot 9s ease-in 1.6s infinite; }
+[data-theme="dark"] .ss2 { animation: shoot 11s ease-in 6s infinite; }
+@keyframes shoot {
+  0% { opacity: 0; translate: 0 0; }
+  2% { opacity: 1; }
+  9%, 100% { opacity: 0; translate: -340px 150px; }
+}
+
+/* ---------- nav order: the switch sits before the links, so tab order matches what you see ---------- */
+.menu-btn { order: 4; }
+
+/* ---------- night colours for things the base styles hard-code ---------- */
+[data-theme="dark"] .nav { background: rgba(15, 17, 23, .78); }
+[data-theme="dark"] code { background: #242836; }
+[data-theme="dark"] ::selection { color: #111114; }
+[data-theme="dark"] kbd { background: var(--surface); }
+[data-theme="dark"] .snackbar kbd { background: rgba(255, 255, 255, .65); }
+[data-theme="dark"] :is(.status, .btn-ghost, .menu-btn, .verdict, .sms-msg, .pp-demo, .inbox, .scan-demo, .logs, .tg-bubble, .win, .card, .chips li, .bug-counter, .steps li) { background: var(--surface); }
+[data-theme="dark"] :is(.btn-dark, .nav-links .nav-cta, .pp-accept, .scan-btn) { color: var(--bg); }
+[data-theme="dark"] :is(.btn-dark, .nav-links .nav-cta, .scan-btn):hover { color: var(--bg); background: #fff; }
+[data-theme="dark"] :is(.toast, .snackbar, .snackbar button, .skip, .peek-bubble, .card-tag, .tape-a, .btn-light) { color: #111114; }
+[data-theme="dark"] .sticker:not(.s-ctrlz):not(.s-days) { color: #111114; }
+[data-theme="dark"] .s-machine span:first-child { color: #6B6B76; }
+[data-theme="dark"] .bug-counter.done { color: #111114; background: var(--ink); border-color: var(--ink); }
+[data-theme="dark"] .bubble { color: var(--ink); background: #2B3046; }
+[data-theme="dark"] .verdict.blocked { color: #FF9C94; border-color: #5C2B2B; }
+[data-theme="dark"] .verdict.warn { color: #F2C46B; border-color: #5A4520; }
+[data-theme="dark"] mark { color: #CBBFFF; background: #2E2752; }
+[data-theme="dark"] .pp-ghost .pp-sugg { color: #6F6D7C; }
+[data-theme="dark"] .steps .bad .step-n { color: #FF9C94; background: #3A1D1F; }
+[data-theme="dark"] .steps li.good { background: #12271B; border-color: #22553A; }
+[data-theme="dark"] .tg-bubble b { color: #6CB4FF; }
+[data-theme="dark"] .logs .flag { color: #FF9C94; background: #3A1D1F; }
+[data-theme="dark"] .scan-out.nope { color: #FF9C94; }
+[data-theme="dark"] .scan-out.done { color: #56D364; }
+[data-theme="dark"] .also li a:hover { background: var(--surface); }
+[data-theme="dark"] .oss-row:hover { background: rgba(255, 255, 255, .03); }
+@media (max-width: 900px) { [data-theme="dark"] .oss-row, [data-theme="dark"] .oss-row:hover { background: var(--surface); } }
+[data-theme="dark"] .work-visual { background: var(--tint-n, var(--bg-alt)); }
+[data-theme="dark"] .work-card:hover { box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .75); }
+[data-theme="dark"] .contact-card { background: linear-gradient(155deg, #1D2242, #12141F 75%); box-shadow: inset 0 0 0 1px var(--line-2); }
+
+/* ---------- "break them." becomes a neon sign ---------- */
+[data-theme="dark"] .hero-title em { color: #FFE27A; text-shadow: 0 0 28px rgba(255, 210, 63, .38); background-image: linear-gradient(rgba(255, 210, 63, .2), rgba(255, 210, 63, .2)); }
+[data-theme="dark"] .hero-title .note-break { text-shadow: none; }
+
+/* ---------- the logo duck puts on a nightcap ---------- */
+[data-theme="dark"] .duck-mark :is(path, ellipse, circle) { stroke: #111114; }
+[data-theme="dark"] .duck-mark .eye { fill: #111114; stroke: none; }
+.nightcap { opacity: 0; transform: translateY(-5px) rotate(-10deg); transform-box: fill-box; transform-origin: 80% 100%; transition: opacity .4s, transform .6s cubic-bezier(.34, 1.56, .64, 1); }
+.nightcap path { fill: #6C7BFF; }
+.nightcap circle { fill: #fff; }
+[data-theme="dark"] .nightcap { opacity: 1; transform: none; }
+
+/* ---------- glow-in-the-dark laptop stickers ---------- */
+[data-theme="dark"] .stickers { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), 0 34px 60px -30px rgba(0, 0, 0, .85); }
+[data-theme="dark"] .stickers::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'%3E%3Cg fill='%23FFE27A'%3E%3Cpath d='M10 33 2 21l15 8z'/%3E%3Cellipse cx='30' cy='38' rx='24' ry='14'/%3E%3Ccircle cx='42' cy='18' r='11'/%3E%3Cpath d='M52 14.5 63 18l-11 4z'/%3E%3C/g%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 7px rgba(255, 226, 122, .9));
+}
+[data-theme="dark"] .stickers::after { background: linear-gradient(#3A3F52, #232633); }
+[data-theme="dark"] .s-machine { box-shadow: 0 .4em .9em -.35em rgba(0, 0, 0, .6), 0 0 18px rgba(255, 255, 255, .28); }
+[data-theme="dark"] .s-dns { box-shadow: 0 .4em .9em -.35em rgba(0, 0, 0, .6), 0 0 20px rgba(255, 210, 63, .5); }
+[data-theme="dark"] .s-ctrlz { box-shadow: 0 .4em .9em -.35em rgba(0, 0, 0, .6), 0 0 20px rgba(80, 120, 255, .65); }
+[data-theme="dark"] .s-days { box-shadow: 0 .4em .9em -.35em rgba(0, 0, 0, .6), 0 0 22px rgba(229, 72, 77, .6); }
+
+/* ---------- tapes: caution tape stays, the black one turns midnight blue ---------- */
+[data-theme="dark"] .tape { border-color: #0B0C11; }
+[data-theme="dark"] .tape-b { color: #E6E9FF; background: #22275A; }
+[data-theme="dark"] .tape-b .tape-item::after { content: "🌙"; }
+
+/* ---------- spooky tag glows like a ghost ---------- */
+[data-theme="dark"] .card-tag.tag-spooky { color: #B8FFD0; background: #0E1A14; border-color: rgba(184, 255, 208, .55); box-shadow: 0 0 16px rgba(120, 255, 170, .35); }
+
+/* ---------- Cursed Inbox: at night the rot glows ghost-green ---------- */
+[data-theme="dark"] :is(.work-card:hover, .work-card:focus-within, .work-card.cursed) .mail.rot { color: #B8FFD0; background: #0E2418; filter: none; text-shadow: 0 0 8px rgba(120, 255, 170, .75); }
+[data-theme="dark"] :is(.work-card:hover, .work-card:focus-within, .work-card.cursed) .mail.rot > span { color: #8DF5B0; }
+[data-theme="dark"] :is(.work-card:hover, .work-card:focus-within, .work-card.cursed) .t-cursed { color: #FF9C94; }
+
+/* ---------- the hidden bugs glow like fireflies (light attracts bugs, remember) ---------- */
+[data-theme="dark"] .hidden-bug:not(.squashed)::before { animation: bug-glow 2.4s ease-in-out infinite; }
+[data-theme="dark"] .hidden-bug:not(.squashed)::after { background: #3A3D4C; }
+@keyframes bug-glow {
+  0%, 100% { box-shadow: inset 0 0 0 1.5px #111114, 0 0 4px 1px rgba(255, 120, 120, .25); }
+  50% { box-shadow: inset 0 0 0 1.5px #111114, 0 0 14px 4px rgba(255, 120, 120, .7); }
+}
+
+/* ---------- the contact duck falls asleep in a nightcap ---------- */
+.pd-cap { opacity: 0; transform: translateY(-16px) rotate(-12deg); transform-box: fill-box; transform-origin: 75% 100%; transition: opacity .4s, transform .7s cubic-bezier(.34, 1.56, .64, 1); }
+[data-theme="dark"] .pd-cap { opacity: 1; transform: none; }
+.pd-eye { transform-box: fill-box; transform-origin: center; transition: transform .2s; }
+.pd-shine { transition: opacity .2s; }
+[data-theme="dark"] .peek-duck:not(:hover):not(:focus-visible):not(.talking) .pd-eye { transform: scaleY(.15); }
+[data-theme="dark"] .peek-duck:not(:hover):not(:focus-visible):not(.talking) .pd-shine { opacity: 0; }
+[data-theme="dark"] .peek-duck::before,
+[data-theme="dark"] .peek-duck::after { content: "z"; position: absolute; top: 2%; right: 4%; font: 700 1.6rem/1 var(--hand); color: #C9D1FF; opacity: 0; pointer-events: none; animation: zzz 3.2s ease-out infinite; }
+[data-theme="dark"] .peek-duck::after { font-size: 1.15rem; animation-delay: 1.6s; }
+[data-theme="dark"] .peek-duck:is(:hover, :focus-visible, .talking)::before,
+[data-theme="dark"] .peek-duck:is(:hover, :focus-visible, .talking)::after { content: none; }
+@keyframes zzz {
+  0% { opacity: 0; transform: translate(0, 12px) rotate(-12deg) scale(.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(22px, -36px) rotate(14deg) scale(1.15); }
+}
